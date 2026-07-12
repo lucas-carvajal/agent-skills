@@ -59,22 +59,40 @@ Re-run after adding a skill. Edit under this repo; agents pick up changes via sy
 |-------|-------------|
 | *(none merged yet)* | PRs welcome |
 
-## AGENTS.md one-liners
+## AGENTS.md / CLAUDE.md snippets
 
-Optional global nudges: see [`snippets/`](./snippets/). Paste into:
+**Installing a skill is enough** for most tools: agents see the skill’s `description` and can load it when the task matches.
 
-| Tool | File |
-|------|------|
-| Grok | `~/.grok/AGENTS.md` |
-| Codex | `~/.codex/AGENTS.md` |
-| Claude | `~/.claude/CLAUDE.md` or project `CLAUDE.md` |
+**Snippets are optional always-on nudges.** Use them when you want a stronger default, e.g. “for standalone HTML, always use `html-theme`.”
+
+| Piece | Role |
+|-------|------|
+| `skills/<name>/` | The skill itself (install via npx or `./install.sh`) |
+| `snippets/<name>-AGENTS.md` | Short text to paste into agent instruction files |
+
+**How to use a snippet**
+
+1. Open the file under [`snippets/`](./snippets/) (one file per skill that needs a nudge).
+2. Paste it into the agent’s global or project instructions:
+
+| Tool | Typical file |
+|------|----------------|
+| Grok | `~/.grok/AGENTS.md` or project `AGENTS.md` |
+| Codex | `~/.codex/AGENTS.md` or project `AGENTS.md` |
+| Claude Code | `~/.claude/CLAUDE.md` or project `CLAUDE.md` / `AGENTS.md` |
+| Cursor | project rules / `AGENTS.md` as you use them |
+
+`./install.sh` does **not** paste snippets for you — only symlinks skills.
+
+When adding a skill, add `snippets/<name>-AGENTS.md` only if a global one-liner is useful; skip it for skills that should stay purely on-demand.
 
 ## Add a skill
 
 1. Create `skills/<name>/SKILL.md` with YAML frontmatter (`name`, `description`).
 2. Add `assets/` / `scripts/` as needed.
-3. Document install with `npx skills add lucas-carvajal/agent-skills --skill <name>`.
-4. Open a PR. After merge, consumers can install with Option A or re-run `./install.sh`.
+3. Optionally add `snippets/<name>-AGENTS.md` for an AGENTS/CLAUDE one-liner.
+4. Document install with `npx skills add lucas-carvajal/agent-skills --skill <name>`.
+5. Open a PR. After merge, consumers can install with Option A or re-run `./install.sh`.
 
 ## Layout
 
@@ -84,7 +102,8 @@ agent-skills/
     <skill-name>/
       SKILL.md
       assets/            # optional
-  snippets/              # optional AGENTS.md lines
-  install.sh             # local symlink install
+  snippets/
+    <skill-name>-AGENTS.md   # optional always-on one-liner
+  install.sh             # local symlink install (not snippets)
   README.md
 ```

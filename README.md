@@ -57,7 +57,7 @@ Re-run after adding a skill. Edit under this repo; agents pick up changes via sy
 
 | Skill | Description |
 |-------|-------------|
-| *(none merged yet)* | PRs welcome |
+| [`html-theme`](./skills/html-theme/) | Standalone dark minimal HTML pages or multi-page sites (instead of markdown) |
 
 ## AGENTS.md / CLAUDE.md snippets
 

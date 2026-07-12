@@ -10,7 +10,7 @@ description: >
 
 # Standalone HTML pages
 
-Self-contained `.html` the user can open locally. **Theme is fixed** — copy the template; do not invent a new look.
+Self-contained `.html` the user can open locally. **Theme is fixed** — copy the template; do not invent a new look. **Content is a briefing**: answer first, prove it, act—visuals only when they earn space.
 
 ## When
 
@@ -25,93 +25,126 @@ If unsure, ask once — or default to markdown.
 | Choose | When |
 |--------|------|
 | **Single file** | Fits a short skim (~one sitting). Default. |
-| **Multi-page folder** | Complex topic: distinct audiences, deep digressions, or clear chapters (overview / detail / runbook). |
+| **Multi-page folder** | Complex topic, distinct audiences, or clear chapters (overview / detail / runbook). |
 
-**Split for manageability**, not for its own sake. Prefer 2–5 pages. Each page should still skim in under ~2 minutes.
+Prefer 2–5 pages. Each still skims in ~2 minutes. **No** mini-app (no router, no build). Plain files + relative links.
 
-**Do not** build a mini-app (no router, no build step). Plain files + relative links.
+Map pages to **who uses them** when useful: owner → verdict/ask; operator → steps/rollback; peer → evidence/tradeoffs. Don’t repeat the same essay on every page—hub summarizes; depth links back.
 
-## How — single page
+### Cross-page links
 
-1. Copy `assets/template.html` to the output path.
-2. Fill title, lede, meta, **on-page TOC** links, sections. **Keep the CSS/JS.**
-3. Verdict first → evidence → actions.
-4. Report the path (open if helpful).
+**No fixed chrome.** Place links where the journey fits (hub map, inline, `.page-turn`, optional `.site-nav`, footer, or a mix). Don’t default to a top tab bar. Mark current page with `aria-current="page"` on repeated nav.
 
-Reference: `assets/sample.html`.
+## How
 
-## How — multi-page
+1. Resolve this skill’s directory (folder with this `SKILL.md`).
+2. **Before filling content:** who is this for, and what should they decide or do after ~2 minutes?
+3. Copy template (keep CSS/JS):
+   ```bash
+   # single
+   cp "<skill-dir>/assets/template.html" "./<slug>.html"
+   # multi: folder + one copy per page (index.html + siblings)
+   ```
+   User-named path wins; else `./<slug>.html` or `./<slug>/` (kebab-case from title).
+4. Fill content (below). Replace every `{{…}}` and stub. **Identical CSS/JS** on every multi-page file.
+5. Report full output path (and `index.html` for multi-page).
 
-1. Create a folder, e.g. `checkout-latency/` (or name the user asked for).
-2. Copy `assets/template.html` once per page (`index.html` + siblings). **Identical CSS/JS on every page** — copy, don’t restyle per page.
-3. **Relative links only** (`findings.html`, `index.html`, `runbook.html#steps`). Works offline via `file://`.
-4. **On-page TOC** (Contents) is per-page sections only — not the whole site.
-5. `index.html` = hub when a hub helps. Depth pages don’t re-explain everything — link back.
+**Samples:** copy template only. Open `assets/sample.html` or `sample-site/` **only** if you need a layout reference for one component—never load all demos by default.
 
-Reference: `assets/sample-site/` (one possible layout, not the only one).
+## Content
 
-### Where to put cross-page links
+### Answer first
 
-**There is no fixed chrome.** Do **not** always put a top-right tab bar. Choose placement that fits the topic and how someone will move through it:
+- **Lede / first screen** = conclusion + why it matters + what to do. Not background.
+  - Shape: **[Verdict].** [Stakes in one clause]. [Next step].
+- Each section’s **first sentence** is that section’s point; detail follows.
+- Prefer live sources (repo, metrics, docs, `gh`) over memory. Non-obvious claims need a **hook** (number, path, quote, link) or mark **unknown / inferred**.
+- Separate **facts** (tables, metrics) from **judgment** (callouts). End with **Notes / sources** when anything was looked up—or state gaps honestly.
+- End with **actions** (who / what / when if known) or a clear link to the page that has them.
 
-| Placement | Fits when |
-|-----------|-----------|
-| **Hub map** on the overview (KV list, cards, or short list of pages) | Briefing with a clear “start here,” then optional depth |
-| **Inline links** in prose and callouts | Narrative flow (“proof is in Detail”, “do this in Actions”) |
-| **Prev / next** (`.page-turn`) at the bottom | Linear chapters / story order |
-| **`.site-nav` bar** (top or under title) | Frequent jumping across 3+ peer pages; same bar on every page |
-| **Footer link row** | Quiet secondary nav; content stays primary |
-| **Mix** | Common: hub map + inline links + optional prev/next; skip a global bar if it adds noise |
+### Page shape (pick one primary)
 
-Mark the current page with `aria-current="page"` **when** you use a repeated nav. Keep labels short. Reuse existing classes (`.site-nav`, `.page-turn`, `.kv`, lists) — don’t invent a new nav design system.
+| Pattern | Spine |
+|---------|--------|
+| **Status** | State → drivers → actions |
+| **Decision** | Options → criteria → pick → risks |
+| **Diagnosis** | Symptom → evidence → cause → fix → prevent |
+| **Runbook** | Goal → prechecks → steps → verify → rollback |
+| **Comparison** | Axes → matrix → winner → caveats |
 
-### Splitting guide
+Default section order when unsure: title/lede/meta → summary → body → next steps → notes. Drop empties. ~2–3 short sections → skip on-page TOC links.
 
-- **Overview / index** — verdict, metrics, what to do, map of the rest  
-- **Deep dive** — tables, diagrams, evidence  
-- **Runbook / actions** — steps, checklist, commands  
-- Extra pages only if a chapter is still too heavy  
+### Readable
 
-Cross-link where a human would look next. One idea owns one home page — avoid duplicating essays.
+- One idea per short paragraph; lists for 3+ parallel items.
+- Headings that say the point (`Authz dominates p95`), not `Overview`.
+- Numbers always with context (vs target, vs prior, window).
+- Expand acronyms once; define jargon only if needed.
+- Cut filler. If a section is a prose wall, split the page or delete it.
 
-## Writing (short attention)
+### Visuals (only if they earn it)
 
-- **Lead with the point.** First screen = what matters + what to do.
-- **Cut.** One idea per paragraph. Kill filler.
-- **Scan structure.** Short headings, bullets, metrics before prose.
-- **One viz per story.** Extra charts are noise.
-- **Plain language.** Precise, not clever.
-- **End with actions or sources** — or a clear link to the next page.
+Add a chart/diagram only if it shows **structure**, **comparison**, **change over time**, or a **fail-safe procedure** better than a sentence. Skip decoration and second visuals that retell the first.
 
-## Structure (default spine, per page)
+Every visual needs a **one-line takeaway** (caption or sentence above). Prefer:
 
-1. Title + lede + meta  
-2. Summary  
-3. Body (plus whatever cross-page links this page needs)  
-4. Next steps and/or page-turn if useful  
-5. Notes / sources  
+| Need | Prefer |
+|------|--------|
+| Contribution / rank | Bars or table |
+| Process / order | Steps, timeline, sequence |
+| Topology | Flow / layers SVG |
+| Decision | Matrix + recommendation callout |
+| Exact values | Table |
 
-Drop empty sections. Rename freely. Multi-page nav is **not** a required header block.
+Familiar encodings over clever ones. Readable gaps; labels outside nodes; color only on the hot path. **Not a checklist**—choose what explains *this* content; invent on-theme components if needed.
 
-## Visual rules
+## Components (prefer these)
 
-- Black background, white/gray text, system fonts only. **Color only for meaning:** `ok` · `warn` · `bad` · `info`.
-- Use existing classes only (including optional `.site-nav`, `.page-turn`).
-- TOC: leave as-is (**hidden by default**, fixed gutter, active section, never reflows; `t` to open).
-- Code: template Copy control (`data-copy`). Tables: sticky headers.
-- Self-contained pages. No CDN. No webfonts. No new look.
+| Pattern | Use |
+|---------|-----|
+| `.metrics` / `.metric` | KPIs |
+| `.callout.ok\|warn\|bad\|info` | Judgment / status |
+| `.kv` | Facts |
+| `.table-wrap` + `table` | Data (sticky headers) |
+| `.tag` | Chips |
+| `.chart` / `.bar-row` | Relative bars |
+| `.spark-grid` | Tiny trends |
+| `.timeline` / `.steps` / `.checklist` | Process |
+| `.endpoint` | API surface |
+| `.split` / `.panel` | Side-by-side |
+| `.diagram` | SVG + caption |
+| `.code-block` + `[data-copy]` | Code |
+| `.site-nav` / `.page-turn` | Multi-page (optional) |
 
-## Diagrams & modalities
+**Invent components** only when none fit—same tokens, spacing, borders, semantic color. Extend existing patterns first.
 
-Sample patterns are **not a checklist**. **Choose what best explains this content.** Topology → flow/layers. Timing → sequence/timeline. Tradeoffs → matrix/split. Procedure → steps/checklist. Skip viz if a sentence is enough. New SVGs only in the same visual language.
+### Code block
 
-## Code
+```html
+<div class="code-block">
+  <div class="code-head">
+    <div class="code-head-meta">
+      <span class="code-lang">Shell</span>
+      <span class="code-label">optional label</span>
+    </div>
+    <button type="button" class="code-copy" data-copy>Copy</button>
+  </div>
+  <pre><code class="language-bash">echo hello</code></pre>
+</div>
+```
 
-Short samples. `code-block` + `language-*` (ts/js/bash/json/py).
+`ts` / `js` / `bash` / `json` / `py`. Keep samples short.
+
+## Theme
+
+- Black/gray/white; system fonts; **color only** for `ok` · `warn` · `bad` · `info`.
+- Keep template CSS/JS. No CDN, webfonts, or restyled chrome.
+- TOC control as-is (hidden by default, fixed gutter, never reflows; `t` to open).
 
 ## Done when
 
-- Opens offline (`file://` or local server), readable, skimmable  
-- Multi-page: every link works; no orphan pages; nav placement fits the content  
-- No placeholders / “Replace me”; no reinvented theme  
-- Complexity matches the topic — not a design portfolio  
+- Path correct; opens offline; no `{{…}}` / stubs / freestyle theme
+- **First screen states the answer** a stranger could repeat
+- Claims have evidence or are marked unverified; actions are specific enough to act on
+- Each visual has a takeaway; no filler sections
+- TOC ids match (if used); multi-page links work; complexity matches the topic

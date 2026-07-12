@@ -1168,29 +1168,18 @@
   </style>
 </head>
 <body>
-  <button
-    type="button"
-    class="toc-toggle"
-    id="toc-toggle"
-    aria-controls="toc-nav"
-    aria-expanded="false"
-    title="Show contents (t)"
-  >
+  <button type="button" class="toc-toggle" id="toc-toggle" aria-controls="toc-nav" aria-expanded="false" title="Show contents (t)">
     <span class="toc-toggle-icon" aria-hidden="true">☰</span>
     Contents
   </button>
-
   <aside class="toc-panel" id="toc-panel">
     <nav class="toc-nav" id="toc-nav" aria-label="On this page">
       <p class="toc-label">On this page</p>
       <ol>
         <li><a href="#breakdown">Breakdown</a></li>
-        <li><a href="#flow">Request path</a></li>
-        <li><a href="#notes">Notes</a></li>
       </ol>
     </nav>
   </aside>
-
   <div class="page">
     <nav class="site-nav" aria-label="Site">
       <a class="site-nav-home" href="index.html">Checkout latency</a>
@@ -1204,11 +1193,7 @@
     <header class="doc-header">
       <p class="eyebrow">Multi-page sample · Detail</p>
       <h1>Detail</h1>
-      <p class="lede">Evidence only: where time goes and why authz is the bottleneck.</p>
-      <ul class="meta">
-        <li><strong>Back</strong> <a href="index.html">Overview</a></li>
-        <li><strong>Focus</strong> authz.proxy</li>
-      </ul>
+      <p class="lede">Where time goes. Decisions on Actions.</p>
     </header>
 
     <main id="main-content">
@@ -1216,117 +1201,44 @@
         <section id="breakdown">
           <h2>Latency breakdown</h2>
           <div class="chart">
-            <p class="chart-title">Contribution to p95 (ms)</p>
+            <p class="chart-title">p95 contribution (ms)</p>
             <div class="bar-row">
-              <div class="bar-label">authz.proxy</div>
-              <div class="bar-track"><div class="bar-fill hot" style="width: 100%"></div></div>
+              <div class="bar-label">authz</div>
+              <div class="bar-track"><div class="bar-fill hot" style="width:100%"></div></div>
               <div class="bar-value">920</div>
             </div>
             <div class="bar-row">
-              <div class="bar-label">fraud.rules</div>
-              <div class="bar-track"><div class="bar-fill" style="width: 42%"></div></div>
+              <div class="bar-label">fraud</div>
+              <div class="bar-track"><div class="bar-fill" style="width:42%"></div></div>
               <div class="bar-value">390</div>
             </div>
             <div class="bar-row">
-              <div class="bar-label">cart.read</div>
-              <div class="bar-track"><div class="bar-fill" style="width: 24%"></div></div>
+              <div class="bar-label">cart</div>
+              <div class="bar-track"><div class="bar-fill" style="width:24%"></div></div>
               <div class="bar-value">220</div>
             </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Service</th>
-                  <th class="num">p95</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Service</th><th class="num">p95</th><th>Status</th></tr></thead>
               <tbody>
-                <tr>
-                  <td><code>authz.proxy</code></td>
-                  <td class="num">920ms</td>
-                  <td><span class="tag bad">regress</span></td>
-                </tr>
-                <tr>
-                  <td><code>fraud.rules</code></td>
-                  <td class="num">390ms</td>
-                  <td><span class="tag warn">watch</span></td>
-                </tr>
-                <tr>
-                  <td><code>cart.read</code></td>
-                  <td class="num">220ms</td>
-                  <td><span class="tag ok">ok</span></td>
-                </tr>
+                <tr><td><code>authz.proxy</code></td><td class="num">920ms</td><td><span class="tag bad">regress</span></td></tr>
+                <tr><td><code>cart.read</code></td><td class="num">220ms</td><td><span class="tag ok">ok</span></td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <section id="flow">
-          <h2>Request path</h2>
-          <div class="diagram" role="img" aria-label="Checkout flow">
-            <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" fill="none">
-              <defs>
-                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#737373"/>
-                </marker>
-                <marker id="arr-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#f87171"/>
-                </marker>
-              </defs>
-              <rect x="16" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
-              <text x="64" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">web</text>
-              <rect x="152" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
-              <text x="200" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">api</text>
-              <rect x="288" y="8" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
-              <text x="336" y="35" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">cart</text>
-              <rect x="288" y="120" width="96" height="44" rx="6" stroke="#f87171" fill="rgba(248,113,113,0.08)"/>
-              <text x="336" y="147" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">authz</text>
-              <text x="336" y="184" text-anchor="middle" fill="#f87171" font-size="11" font-family="system-ui,sans-serif">bottleneck</text>
-              <rect x="424" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
-              <text x="472" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">fraud</text>
-              <rect x="560" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
-              <text x="608" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">done</text>
-              <path d="M112 78 H152" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M248 70 C268 70 268 30 288 30" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M248 86 C268 86 268 142 288 142" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-hot)"/>
-              <path d="M384 30 C404 30 404 70 424 70" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M384 142 C404 142 404 86 424 86" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M520 78 H560" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
-            </svg>
-            <p class="diagram-caption">Dashed edge is the slow path after cert rotation.</p>
-          </div>
-        </section>
-
-        <section id="notes">
-          <h2>Notes</h2>
-          <p>
-            For the decision and runbook, go to
-            <a href="actions.html">Actions</a>.
-          </p>
-        </section>
-
     </main>
-
-
     <nav class="page-turn" aria-label="Continue">
-      <a href="index.html">
-        <span class="dir">Previous</span>
-        Overview
-      </a>
-      <a class="next" href="actions.html">
-        <span class="dir">Next</span>
-        Actions — runbook
-      </a>
+      <a href="index.html"><span class="dir">Previous</span> Overview</a>
+      <a class="next" href="actions.html"><span class="dir">Next</span> Actions</a>
     </nav>
 
-
     <footer class="doc-footer">
-      <p>Multi-page sample for <strong>html-theme</strong>. Open any file via <code>file://</code>; links are relative.</p>
+      <p>Multi-page sample · relative links work via file://</p>
     </footer>
   </div>
-
 <script>
     (function () {
       var toggle = document.getElementById("toc-toggle");

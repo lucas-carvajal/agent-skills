@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sample — Minimal report theme</title>
+  <title>Sample — Checkout latency review</title>
   <style>
     /* =========================================================================
        Design tokens — freeze these; agents fill content only
@@ -1168,61 +1168,35 @@
   </style>
 </head>
 <body>
-  <button
-    type="button"
-    class="toc-toggle"
-    id="toc-toggle"
-    aria-controls="toc-nav"
-    aria-expanded="false"
-    title="Show contents (t)"
-  >
+  <button type="button" class="toc-toggle" id="toc-toggle" aria-controls="toc-nav" aria-expanded="false" title="Show contents (t)">
     <span class="toc-toggle-icon" aria-hidden="true">☰</span>
     Contents
   </button>
-
-  <!-- Fixed; never participates in page layout -->
   <aside class="toc-panel" id="toc-panel">
     <nav class="toc-nav" id="toc-nav" aria-label="On this page">
       <p class="toc-label">On this page</p>
       <ol>
         <li><a href="#summary">Summary</a></li>
         <li><a href="#findings">Findings</a></li>
-        <li><a href="#latency">Latency</a></li>
-        <li><a href="#flow">Request path</a></li>
-        <li><a href="#sequence">Sequence</a></li>
-        <li><a href="#timeline">Timeline</a></li>
-        <li><a href="#options">Options</a></li>
-        <li><a href="#runbook">Runbook</a></li>
-        <li><a href="#code">Code</a></li>
-        <li class="toc-sub"><a href="#notes">Notes</a></li>
+        <li><a href="#path">Request path</a></li>
+        <li><a href="#next">Next steps</a></li>
       </ol>
     </nav>
   </aside>
-
   <div class="page">
-    <!--
-      Multi-page: relative links between files in a folder.
-      Placement of cross-page links is NOT fixed — agent chooses (hub map,
-      inline, prev/next, site-nav bar, footer, or a mix). See skill.
-      Demo: assets/sample-site/ (uses a top .site-nav as one option only).
-    -->
+
     <header class="doc-header">
       <p class="eyebrow">Sample artifact · html-theme</p>
       <h1>Checkout latency review</h1>
-      <p class="lede">
-        Standalone HTML report for a weekly reliability pass. Status first,
-        detail second, actions last — with diagrams, procedures, and code when
-        they earn the space.
-      </p>
+      <p class="lede">Compact demo: metrics, callouts, chart, table, diagram, steps, code.</p>
       <ul class="meta">
-        <li><strong>Scope</strong> payments-api, checkout-web</li>
-        <li><strong>Window</strong> 2026-07-04 → 2026-07-11</li>
-        <li><strong>Generated</strong> 2026-07-11</li>
+        <li><strong>Scope</strong> payments-api</li>
+        <li><strong>Window</strong> last 7 days</li>
       </ul>
     </header>
 
     <main id="main-content">
-        <!-- ============================================================= -->
+
         <section id="summary">
           <h2>Summary</h2>
           <div class="metrics" role="group" aria-label="Key metrics">
@@ -1237,118 +1211,31 @@
               <p class="metric-delta up">−0.08pp</p>
             </div>
             <div class="metric">
-              <p class="metric-label">Volume</p>
-              <p class="metric-value">2.1M</p>
-              <p class="metric-delta">checkouts / 7d</p>
-            </div>
-            <div class="metric">
               <p class="metric-label">SLO burn</p>
               <p class="metric-value">1.4×</p>
               <p class="metric-delta down">budget at risk</p>
             </div>
           </div>
-
-          <div class="spark-grid">
-            <div class="spark-card">
-              <h3>p95 (7d)</h3>
-              <svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                <polyline
-                  fill="none"
-                  stroke="#a3a3a3"
-                  stroke-width="1.5"
-                  points="0,28 20,26 40,27 60,24 80,12 100,10 120,9"
-                />
-                <polyline
-                  fill="none"
-                  stroke="#f87171"
-                  stroke-width="1.5"
-                  points="80,12 100,10 120,9"
-                />
-              </svg>
-              <p class="spark-foot">Step-change after Jul 7 cert rotate</p>
-            </div>
-            <div class="spark-card">
-              <h3>Error rate (7d)</h3>
-              <svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                <polyline
-                  fill="none"
-                  stroke="#4ade80"
-                  stroke-width="1.5"
-                  points="0,8 20,12 40,14 60,18 80,22 100,24 120,26"
-                />
-              </svg>
-              <p class="spark-foot">Improving — latency-only class</p>
-            </div>
-          </div>
-
           <p>
-            p95 crossed the internal target (<code>1.6s</code>) on three days.
-            The regression concentrates in the authorization hop to the card
-            network proxy—not in the storefront.
+            p95 is above target. Regression is concentrated in
+            <code>authz.proxy</code> after the cert rotation—not the storefront.
           </p>
-
           <div class="callout bad">
             <span class="callout-title">Action required</span>
-            <p>
-              If p95 stays above 1.7s through Monday, open an incident and cap
-              non-essential fraud rules on the hot path.
-            </p>
+            <p>If p95 stays above 1.7s through Monday, open an incident and ship pool warm-up.</p>
           </div>
         </section>
 
-        <!-- ============================================================= -->
         <section id="findings">
           <h2>Findings</h2>
-
           <div class="callout warn">
             <span class="callout-title">Primary driver</span>
-            <p>
-              <code>authz.proxy</code> median +180ms after the July 7 cert
-              rotation. Retries under timeout amplify the tail.
-            </p>
+            <p><code>authz.proxy</code> median +180ms after July 7 cert rotate; retries amplify the tail.</p>
           </div>
-
-          <div class="callout info">
-            <span class="callout-title">Context</span>
-            <p>
-              Deploy of checkout-web <code>v4.12</code> is clean in RUM.
-              Client TTI is flat; problem is server-side wait time.
-            </p>
-          </div>
-
           <div class="callout ok">
             <span class="callout-title">Healthy</span>
-            <p>
-              Inventory and tax services stay within budget. No correlation
-              with region or payment method mix.
-            </p>
+            <p>Cart and tax stay in budget. Client TTI is flat.</p>
           </div>
-
-          <h3>What changed</h3>
-          <div class="kv">
-            <div class="kv-row">
-              <div class="kv-key">2026-07-07 14:20</div>
-              <div class="kv-val">Proxy cert rotate + connection pool reset</div>
-            </div>
-            <div class="kv-row">
-              <div class="kv-key">2026-07-08</div>
-              <div class="kv-val">p95 steps from 1.58s → 1.79s and holds</div>
-            </div>
-            <div class="kv-row">
-              <div class="kv-key">2026-07-10</div>
-              <div class="kv-val">Timeout 800→900ms (partial mitigation)</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============================================================= -->
-        <section id="latency">
-          <h2>Latency breakdown</h2>
-          <p>
-            Share of end-to-end p95 attributed to each hop. Bars relative to
-            the largest contributor; red marks the regressing hop.
-          </p>
-
           <div class="chart">
             <p class="chart-title">Contribution to p95 (ms)</p>
             <div class="bar-row">
@@ -1366,25 +1253,12 @@
               <div class="bar-track"><div class="bar-fill" style="width: 24%"></div></div>
               <div class="bar-value">220</div>
             </div>
-            <div class="bar-row">
-              <div class="bar-label">tax.quote</div>
-              <div class="bar-track"><div class="bar-fill" style="width: 16%"></div></div>
-              <div class="bar-value">150</div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label">other</div>
-              <div class="bar-track"><div class="bar-fill" style="width: 17%"></div></div>
-              <div class="bar-value">160</div>
-            </div>
           </div>
-
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Service</th>
-                  <th>Owner</th>
-                  <th class="num">p50</th>
                   <th class="num">p95</th>
                   <th>Status</th>
                 </tr>
@@ -1392,30 +1266,17 @@
               <tbody>
                 <tr>
                   <td><code>authz.proxy</code></td>
-                  <td>payments-platform</td>
-                  <td class="num">410ms</td>
                   <td class="num">920ms</td>
                   <td><span class="tag bad">regress</span></td>
                 </tr>
                 <tr>
                   <td><code>fraud.rules</code></td>
-                  <td>risk</td>
-                  <td class="num">180ms</td>
                   <td class="num">390ms</td>
                   <td><span class="tag warn">watch</span></td>
                 </tr>
                 <tr>
                   <td><code>cart.read</code></td>
-                  <td>checkout</td>
-                  <td class="num">95ms</td>
                   <td class="num">220ms</td>
-                  <td><span class="tag ok">ok</span></td>
-                </tr>
-                <tr>
-                  <td><code>tax.quote</code></td>
-                  <td>finance-eng</td>
-                  <td class="num">70ms</td>
-                  <td class="num">150ms</td>
                   <td><span class="tag ok">ok</span></td>
                 </tr>
               </tbody>
@@ -1423,21 +1284,9 @@
           </div>
         </section>
 
-        <!-- ============================================================= -->
-        <section id="flow">
+        <section id="path">
           <h2>Request path</h2>
-          <p>
-            Happy-path topology. Labels sit in reserved gutters so they never
-            collide with nodes. Color only on the bottleneck.
-          </p>
-
-          <!--
-            Spacing rules for SVG diagrams:
-            - Node height 44, horizontal gap ≥ 36 between boxes
-            - Vertical fork: center-line ± 56 so edges don't cross labels
-            - Caption / annotation below nodes with ≥ 28px clear space
-          -->
-          <div class="diagram" role="img" aria-label="Checkout request flow">
+          <div class="diagram" role="img" aria-label="Checkout flow">
             <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" fill="none">
               <defs>
                 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -1447,28 +1296,19 @@
                   <path d="M0 0 L10 5 L0 10 z" fill="#f87171"/>
                 </marker>
               </defs>
-
-              <!-- row centers: y=78 main, y=22 upper, y=134 lower -->
               <rect x="16" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
               <text x="64" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">web</text>
-
               <rect x="152" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
               <text x="200" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">api</text>
-
               <rect x="288" y="8" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
               <text x="336" y="35" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">cart</text>
-
               <rect x="288" y="120" width="96" height="44" rx="6" stroke="#f87171" fill="rgba(248,113,113,0.08)"/>
               <text x="336" y="147" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">authz</text>
-              <!-- label in clear gutter under node -->
               <text x="336" y="184" text-anchor="middle" fill="#f87171" font-size="11" font-family="system-ui,sans-serif">bottleneck</text>
-
               <rect x="424" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
               <text x="472" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">fraud</text>
-
               <rect x="560" y="56" width="96" height="44" rx="6" stroke="#3d3d3d" fill="#111"/>
               <text x="608" y="83" text-anchor="middle" fill="#f2f2f2" font-size="12" font-family="system-ui,sans-serif">done</text>
-
               <path d="M112 78 H152" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
               <path d="M248 70 C268 70 268 30 288 30" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
               <path d="M248 86 C268 86 268 142 288 142" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-hot)"/>
@@ -1476,339 +1316,22 @@
               <path d="M384 142 C404 142 404 86 424 86" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
               <path d="M520 78 H560" stroke="#737373" stroke-width="1.5" marker-end="url(#arr)"/>
             </svg>
-            <p class="diagram-caption">
-              Dashed red edge: elevated wait on <code>authz</code>. Parallel
-              <code>cart</code> path is unaffected.
-            </p>
-          </div>
-
-          <h3>Layered view</h3>
-          <p>
-            Same system as a stack: edge → app → dependencies. Useful when the
-            hop diagram gets crowded.
-          </p>
-
-          <div class="diagram" role="img" aria-label="Layered architecture">
-            <svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" fill="none">
-              <!-- layer bands -->
-              <rect x="24" y="16" width="592" height="56" rx="8" stroke="#2a2a2a" fill="#111"/>
-              <rect x="24" y="88" width="592" height="72" rx="8" stroke="#2a2a2a" fill="#111"/>
-              <rect x="24" y="176" width="592" height="72" rx="8" stroke="#2a2a2a" fill="#0a0a0a"/>
-
-              <text x="40" y="36" fill="#737373" font-size="10" font-family="system-ui,sans-serif" letter-spacing="0.06em">EDGE</text>
-              <text x="40" y="108" fill="#737373" font-size="10" font-family="system-ui,sans-serif" letter-spacing="0.06em">APP</text>
-              <text x="40" y="196" fill="#737373" font-size="10" font-family="system-ui,sans-serif" letter-spacing="0.06em">DEPENDENCIES</text>
-
-              <!-- edge nodes -->
-              <rect x="120" y="30" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="170" y="48" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">CDN</text>
-              <rect x="240" y="30" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="290" y="48" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">checkout-web</text>
-
-              <!-- app nodes -->
-              <rect x="120" y="110" width="110" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="175" y="128" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">payments-api</text>
-              <rect x="250" y="110" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="300" y="128" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">cart-svc</text>
-              <rect x="370" y="110" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="420" y="128" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">fraud-svc</text>
-
-              <!-- deps -->
-              <rect x="120" y="198" width="110" height="28" rx="4" stroke="#f87171" fill="rgba(248,113,113,0.08)"/>
-              <text x="175" y="216" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">authz.proxy</text>
-              <rect x="250" y="198" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="300" y="216" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">Redis</text>
-              <rect x="370" y="198" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="420" y="216" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">Postgres</text>
-              <rect x="490" y="198" width="100" height="28" rx="4" stroke="#3d3d3d" fill="#161616"/>
-              <text x="540" y="216" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">tax API</text>
-
-              <!-- vertical hints -->
-              <path d="M170 58 V110" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3 3"/>
-              <path d="M175 138 V198" stroke="#f87171" stroke-width="1" stroke-dasharray="3 3"/>
-            </svg>
-            <p class="diagram-caption">
-              Dependency layer is where time is spent; edge and app layers are
-              stable this week.
-            </p>
+            <p class="diagram-caption">Dashed red edge: elevated wait on <code>authz</code>.</p>
           </div>
         </section>
 
-        <!-- ============================================================= -->
-        <section id="sequence">
-          <h2>Sequence (auth path)</h2>
-          <p>
-            Time moves down. Lifelines for the three actors on the slow path.
-            The red span is wait inside the proxy after the pool reset.
-          </p>
-
-          <div class="diagram" role="img" aria-label="Sequence diagram for authorize">
-            <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" fill="none">
-              <defs>
-                <marker id="seq-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#a3a3a3"/>
-                </marker>
-                <marker id="seq-arr-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#f87171"/>
-                </marker>
-                <marker id="seq-arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0 0 L10 5 L0 10 z" fill="#737373"/>
-                </marker>
-              </defs>
-
-              <!-- actor headers -->
-              <rect x="40" y="12" width="88" height="28" rx="4" stroke="#3d3d3d" fill="#111"/>
-              <text x="84" y="30" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">api</text>
-              <rect x="236" y="12" width="88" height="28" rx="4" stroke="#3d3d3d" fill="#111"/>
-              <text x="280" y="30" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">authz</text>
-              <rect x="432" y="12" width="88" height="28" rx="4" stroke="#3d3d3d" fill="#111"/>
-              <text x="476" y="30" text-anchor="middle" fill="#f2f2f2" font-size="11" font-family="system-ui,sans-serif">network</text>
-
-              <!-- lifelines -->
-              <line x1="84" y1="48" x2="84" y2="300" stroke="#2a2a2a" stroke-width="1"/>
-              <line x1="280" y1="48" x2="280" y2="300" stroke="#2a2a2a" stroke-width="1"/>
-              <line x1="476" y1="48" x2="476" y2="300" stroke="#2a2a2a" stroke-width="1"/>
-
-              <!-- 1 request -->
-              <line x1="84" y1="72" x2="268" y2="72" stroke="#a3a3a3" stroke-width="1.25" marker-end="url(#seq-arr)"/>
-              <text x="176" y="64" text-anchor="middle" fill="#a3a3a3" font-size="10" font-family="system-ui,sans-serif">POST /authorize</text>
-
-              <!-- activation bars -->
-              <rect x="78" y="72" width="12" height="200" rx="2" fill="#161616" stroke="#3d3d3d"/>
-              <rect x="274" y="72" width="12" height="180" rx="2" fill="#161616" stroke="#3d3d3d"/>
-
-              <!-- 2 TLS / pool (slow) — label above dashed line with clear gap -->
-              <text x="378" y="98" text-anchor="middle" fill="#f87171" font-size="10" font-family="system-ui,sans-serif">TLS + pool miss ~180ms</text>
-              <line x1="286" y1="112" x2="464" y2="112" stroke="#f87171" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#seq-arr-hot)"/>
-
-              <line x1="476" y1="148" x2="298" y2="148" stroke="#737373" stroke-width="1.25" marker-end="url(#seq-arr-dim)"/>
-              <text x="378" y="140" text-anchor="middle" fill="#737373" font-size="10" font-family="system-ui,sans-serif">session ready</text>
-
-              <!-- 3 network auth -->
-              <line x1="286" y1="184" x2="464" y2="184" stroke="#a3a3a3" stroke-width="1.25" marker-end="url(#seq-arr)"/>
-              <text x="378" y="176" text-anchor="middle" fill="#a3a3a3" font-size="10" font-family="system-ui,sans-serif">auth request</text>
-              <line x1="476" y1="216" x2="298" y2="216" stroke="#a3a3a3" stroke-width="1.25" marker-end="url(#seq-arr)"/>
-              <text x="378" y="208" text-anchor="middle" fill="#a3a3a3" font-size="10" font-family="system-ui,sans-serif">approved</text>
-
-              <!-- 4 response -->
-              <line x1="274" y1="256" x2="96" y2="256" stroke="#a3a3a3" stroke-width="1.25" marker-end="url(#seq-arr)"/>
-              <text x="176" y="248" text-anchor="middle" fill="#a3a3a3" font-size="10" font-family="system-ui,sans-serif">200 + auth id</text>
-
-              <!-- time bracket on left -->
-              <line x1="24" y1="112" x2="24" y2="148" stroke="#f87171" stroke-width="1.5"/>
-              <line x1="20" y1="112" x2="28" y2="112" stroke="#f87171" stroke-width="1.5"/>
-              <line x1="20" y1="148" x2="28" y2="148" stroke="#f87171" stroke-width="1.5"/>
-              <text x="16" y="134" text-anchor="end" fill="#f87171" font-size="10" font-family="system-ui,sans-serif">+180</text>
-            </svg>
-            <p class="diagram-caption">
-              Sequence is for timing stories; the hop diagram is for topology.
-              Prefer one diagram type per section unless both add signal.
-            </p>
-          </div>
-        </section>
-
-        <!-- ============================================================= -->
-        <section id="timeline">
-          <h2>Timeline</h2>
-          <ul class="timeline">
-            <li>
-              <span class="timeline-time">Jul 7 · 14:20 UTC</span>
-              <p class="timeline-body">
-                <strong>Cert rotation</strong> on authz.proxy. Connection pool
-                flushed; cold TLS resumes under load.
-              </p>
-            </li>
-            <li class="hot">
-              <span class="timeline-time">Jul 8 · continuous</span>
-              <p class="timeline-body">
-                <strong>p95 steps up</strong> and holds near 1.8s. Error rate
-                still declining.
-              </p>
-            </li>
-            <li>
-              <span class="timeline-time">Jul 10 · 09:05 UTC</span>
-              <p class="timeline-body">
-                Timeout raised 800→900ms. Tail slightly better; median still high.
-              </p>
-            </li>
-            <li class="ok">
-              <span class="timeline-time">Jul 11 · proposed</span>
-              <p class="timeline-body">
-                <strong>Pool warm-up</strong> flag + post-cert canary (see runbook).
-              </p>
-            </li>
-          </ul>
-        </section>
-
-        <!-- ============================================================= -->
-        <section id="options">
-          <h2>Options</h2>
-          <div class="split">
-            <div class="panel">
-              <h3>A · Pool warm-up</h3>
-              <p>
-                Pre-open TLS sessions after cert events. Low risk, ~1 day of
-                work. Expected recovery: most of the +180ms.
-              </p>
-              <ul>
-                <li>Owner: payments-platform</li>
-                <li>Blast radius: proxy only</li>
-              </ul>
-            </div>
-            <div class="panel">
-              <h3>B · Raise timeout</h3>
-              <p>
-                Already tried (800→900ms). Hides symptoms; increases hold time
-                under real outages. Not preferred alone.
-              </p>
-              <ul>
-                <li>Owner: checkout</li>
-                <li>Blast radius: user-visible wait</li>
-              </ul>
-            </div>
-          </div>
-
-          <h3>Decision matrix</h3>
-          <div class="table-wrap matrix">
-            <table>
-              <thead>
-                <tr>
-                  <th>Criterion</th>
-                  <th class="center">A · warm-up</th>
-                  <th class="center">B · timeout</th>
-                  <th class="center">C · do nothing</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Fixes root cause</td>
-                  <td class="center cell-yes">yes</td>
-                  <td class="center cell-no">no</td>
-                  <td class="center cell-no">no</td>
-                </tr>
-                <tr>
-                  <td>Risk this week</td>
-                  <td class="center cell-yes">low</td>
-                  <td class="center cell-maybe">med</td>
-                  <td class="center cell-maybe">SLO burn</td>
-                </tr>
-                <tr>
-                  <td>Effort</td>
-                  <td class="center">~1d</td>
-                  <td class="center">hours</td>
-                  <td class="center">—</td>
-                </tr>
-                <tr>
-                  <td>Recommend</td>
-                  <td class="center"><span class="tag ok">primary</span></td>
-                  <td class="center"><span class="tag">backup</span></td>
-                  <td class="center"><span class="tag bad">no</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>API surface involved</h3>
-          <div class="endpoint">
-            <div class="endpoint-head">
-              <span class="method post">POST</span>
-              <span class="path">/v1/authorize</span>
-              <span class="tag warn">hot path</span>
-            </div>
-            <div class="endpoint-body">
-              <p>Called once per checkout. Timeout client-side 900ms; proxy pool miss adds ~180ms before network I/O starts.</p>
-            </div>
-          </div>
-          <div class="endpoint">
-            <div class="endpoint-head">
-              <span class="method">GET</span>
-              <span class="path">/internal/pool/stats</span>
-              <span class="tag info">ops</span>
-            </div>
-            <div class="endpoint-body">
-              <p>Exposes live / idle / waiters. Use after deploy to confirm warm-up filled the pool.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============================================================= -->
-        <section id="runbook">
-          <h2>Runbook</h2>
-
+        <section id="next">
+          <h2>Next steps</h2>
           <ol class="steps">
             <li>
-              <h3>Enable warm-up in staging</h3>
-              <p>Flip <code>AUTHZ_POOL_WARMUP=1</code>. Run synthetic checkout for 15 minutes; confirm pool waiters ≈ 0.</p>
+              <h3>Staging warm-up</h3>
+              <p>Flag <code>AUTHZ_POOL_WARMUP=1</code>; confirm waiters ≈ 0 under load.</p>
             </li>
             <li>
-              <h3>Canary 5% prod</h3>
-              <p>Watch p95 and <code>pool_miss_rate</code>. Abort if error rate rises &gt; 0.05pp.</p>
-            </li>
-            <li>
-              <h3>Full roll + post-cert check</h3>
-              <p>Add CI gate: after cert rotate job, fail if miss rate &gt; 2% for 5 minutes.</p>
+              <h3>Canary 5%</h3>
+              <p>Watch p95 and miss rate; abort if errors rise &gt; 0.05pp.</p>
             </li>
           </ol>
-
-          <h3>Checklist</h3>
-          <ul class="checklist">
-            <li>
-              <span class="check done" aria-hidden="true"></span>
-              <span>Confirm regression isolated to authz (traces sampled)</span>
-            </li>
-            <li>
-              <span class="check done" aria-hidden="true"></span>
-              <span>Notify #payments-oncall of proposed warm-up flag</span>
-            </li>
-            <li>
-              <span class="check" aria-hidden="true"></span>
-              <span>Land warm-up PR + staging verification</span>
-            </li>
-            <li>
-              <span class="check blocked" aria-hidden="true"></span>
-              <span>Prod canary — blocked on staging sign-off</span>
-            </li>
-          </ul>
-
-          <details class="block">
-            <summary>Rollback notes (expand)</summary>
-            <div class="details-body">
-              <p>
-                Disable flag via config service; no redeploy required. Pool
-                returns to lazy-open behavior within one process recycle.
-                Keep the 900ms timeout until p95 is green for 24h.
-              </p>
-            </div>
-          </details>
-        </section>
-
-        <!-- ============================================================= -->
-        <section id="code">
-          <h2>Code</h2>
-          <p>
-            Snippets use a tiny built-in highlighter (no CDN). Languages:
-            JS/TS-ish, Python, shell, JSON. Keep samples short.
-          </p>
-
-          <div class="code-block">
-            <div class="code-head">
-              <div class="code-head-meta">
-                <span class="code-lang">TypeScript</span>
-                <span class="code-label">pool warmup sketch</span>
-              </div>
-              <button type="button" class="code-copy" data-copy>Copy</button>
-            </div>
-            <pre><code class="language-ts">// After cert reload: open N idle connections
-async function warmPool(pool: TlsPool, n = 32): Promise&lt;void&gt; {
-  const jobs = Array.from({ length: n }, () => pool.connect());
-  const results = await Promise.allSettled(jobs);
-  const failed = results.filter(r =&gt; r.status === "rejected").length;
-  if (failed &gt; 0) {
-    logger.warn("warmup_partial", { failed, n });
-  }
-}</code></pre>
-          </div>
-
           <div class="code-block">
             <div class="code-head">
               <div class="code-head-meta">
@@ -1817,49 +1340,18 @@ async function warmPool(pool: TlsPool, n = 32): Promise&lt;void&gt; {
               </div>
               <button type="button" class="code-copy" data-copy>Copy</button>
             </div>
-            <pre><code class="language-bash"># Last 7 days, authz only
-pixie run -f checkout_latency.px \
-  --start -7d \
+            <pre><code class="language-bash">pixie run -f checkout_latency.px --start -7d \
   --filter 'service="authz.proxy"'</code></pre>
           </div>
-
-          <div class="code-block">
-            <div class="code-head">
-              <div class="code-head-meta">
-                <span class="code-lang">JSON</span>
-                <span class="code-label">pool stats sample</span>
-              </div>
-              <button type="button" class="code-copy" data-copy>Copy</button>
-            </div>
-            <pre><code class="language-json">{
-  "live": 48,
-  "idle": 2,
-  "waiters": 11,
-  "miss_rate": 0.37
-}</code></pre>
-          </div>
         </section>
 
-        <!-- ============================================================= -->
-        <section id="notes">
-          <h2>Notes &amp; sources</h2>
-          <ul>
-            <li>Metrics: Grafana folder <code>checkout / reliability</code></li>
-            <li>Traces: Honeycomb dataset <code>payments-api</code></li>
-            <li>Numbers are illustrative for this style sample</li>
-          </ul>
-        </section>
     </main>
 
     <footer class="doc-footer">
-      <p>
-        Style sample for <strong>html-theme</strong>. Contents is hidden by
-        default — quiet control top-left, or press <kbd>t</kbd>.
-      </p>
+      <p>Style sample for <strong>html-theme</strong>. Contents top-left, or press <kbd>t</kbd>.</p>
     </footer>
   </div>
-
-  <script>
+<script>
     (function () {
       var toggle = document.getElementById("toc-toggle");
       var key = "html-theme-toc-open";

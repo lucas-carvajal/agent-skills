@@ -1168,29 +1168,18 @@
   </style>
 </head>
 <body>
-  <button
-    type="button"
-    class="toc-toggle"
-    id="toc-toggle"
-    aria-controls="toc-nav"
-    aria-expanded="false"
-    title="Show contents (t)"
-  >
+  <button type="button" class="toc-toggle" id="toc-toggle" aria-controls="toc-nav" aria-expanded="false" title="Show contents (t)">
     <span class="toc-toggle-icon" aria-hidden="true">☰</span>
     Contents
   </button>
-
   <aside class="toc-panel" id="toc-panel">
     <nav class="toc-nav" id="toc-nav" aria-label="On this page">
       <p class="toc-label">On this page</p>
       <ol>
-        <li><a href="#decision">Decision</a></li>
         <li><a href="#runbook">Runbook</a></li>
-        <li><a href="#code">Commands</a></li>
       </ol>
     </nav>
   </aside>
-
   <div class="page">
     <nav class="site-nav" aria-label="Site">
       <a class="site-nav-home" href="index.html">Checkout latency</a>
@@ -1204,82 +1193,43 @@
     <header class="doc-header">
       <p class="eyebrow">Multi-page sample · Actions</p>
       <h1>Actions</h1>
-      <p class="lede">What to ship and how. Evidence is on Detail; this page is for owners executing.</p>
-      <ul class="meta">
-        <li><strong>Primary</strong> pool warm-up</li>
-        <li><strong>Owner</strong> payments-platform</li>
-      </ul>
+      <p class="lede">What to ship. Evidence on Detail.</p>
     </header>
 
     <main id="main-content">
 
-        <section id="decision">
-          <h2>Decision</h2>
-          <div class="callout ok">
-            <span class="callout-title">Primary path</span>
-            <p>Ship pool warm-up after cert events. Timeout bump alone is not enough.</p>
-          </div>
-        </section>
-
         <section id="runbook">
           <h2>Runbook</h2>
+          <div class="callout ok">
+            <span class="callout-title">Primary</span>
+            <p>Pool warm-up after cert events.</p>
+          </div>
           <ol class="steps">
-            <li>
-              <h3>Staging warm-up</h3>
-              <p>Flag <code>AUTHZ_POOL_WARMUP=1</code>. Synthetic checkout 15m; waiters ≈ 0.</p>
-            </li>
-            <li>
-              <h3>Canary 5%</h3>
-              <p>Watch p95 and miss rate. Abort if errors rise &gt; 0.05pp.</p>
-            </li>
-            <li>
-              <h3>Full roll</h3>
-              <p>Post-cert canary: fail if miss rate &gt; 2% for 5 minutes.</p>
-            </li>
+            <li><h3>Staging</h3><p><code>AUTHZ_POOL_WARMUP=1</code>; waiters ≈ 0.</p></li>
+            <li><h3>Canary 5%</h3><p>Abort if error rate rises &gt; 0.05pp.</p></li>
           </ol>
-          <ul class="checklist">
-            <li><span class="check done" aria-hidden="true"></span><span>Regression isolated</span></li>
-            <li><span class="check" aria-hidden="true"></span><span>Staging sign-off</span></li>
-            <li><span class="check blocked" aria-hidden="true"></span><span>Prod canary</span></li>
-          </ul>
-        </section>
-
-        <section id="code">
-          <h2>Commands</h2>
           <div class="code-block">
             <div class="code-head">
               <div class="code-head-meta">
                 <span class="code-lang">Shell</span>
-                <span class="code-label">trace pull</span>
+                <span class="code-label">traces</span>
               </div>
               <button type="button" class="code-copy" data-copy>Copy</button>
             </div>
-            <pre><code class="language-bash">pixie run -f checkout_latency.px \
-  --start -7d \
-  --filter 'service="authz.proxy"'</code></pre>
+            <pre><code class="language-bash">pixie run -f checkout_latency.px --start -7d</code></pre>
           </div>
         </section>
 
     </main>
-
-
     <nav class="page-turn" aria-label="Continue">
-      <a href="detail.html">
-        <span class="dir">Previous</span>
-        Detail
-      </a>
-      <a class="next" href="index.html">
-        <span class="dir">Back</span>
-        Overview
-      </a>
+      <a href="detail.html"><span class="dir">Previous</span> Detail</a>
+      <a class="next" href="index.html"><span class="dir">Back</span> Overview</a>
     </nav>
 
-
     <footer class="doc-footer">
-      <p>Multi-page sample for <strong>html-theme</strong>. Open any file via <code>file://</code>; links are relative.</p>
+      <p>Multi-page sample · relative links work via file://</p>
     </footer>
   </div>
-
 <script>
     (function () {
       var toggle = document.getElementById("toc-toggle");
